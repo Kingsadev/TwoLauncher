@@ -78,9 +78,9 @@ jobs:
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists" }
           $notes = @"
-          First TwoClient release from Kingsadev.
+          TwoClient $version for Windows x64.
 
-          Windows x64 installer. This build is not code-signed, so Windows SmartScreen may display a warning.
+          Run the installer over an existing installation to upgrade. This installer is not code-signed, so Windows SmartScreen may display a warning.
           "@
           $notes | Set-Content -Path release-notes.md -Encoding utf8
           $installer = '${{ steps.smoke-test.outputs.installer }}'
