@@ -1,5 +1,5 @@
-//! Custom cosmetic colors. The backend only offers them over the websocket, so requests go
-//! through the live session: a second connection would show the player as online.
+//! Custom cosmetic color models and WebSocket request handling.
+//! The wardrobe uses the authenticated REST API for saved palettes.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Mutex;

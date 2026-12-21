@@ -13,7 +13,7 @@ use twoclient_polyplus::api::{
     self, BodySlot, BundleInfo, CosmeticType, OutfitList, PlayerCosmetics, SkinList, SkinModel,
     StoreItem, StoreSort, Transaction,
 };
-use twoclient_polyplus::colors::{self, AURA_SLOT, Palette, SavedColors};
+use twoclient_polyplus::colors::{AURA_SLOT, Palette, SavedColors};
 use uuid::Uuid;
 
 use super::player_profile::FetchPlayerProfileQuery;
@@ -376,7 +376,8 @@ impl QueryCapability for ColorsQuery {
     type Keys = WardrobeKeys;
 
     async fn run(&self, keys: &Self::Keys) -> Result<Self::Ok, Self::Err> {
-        colors::saved(keys.account).await.map_err(plus_message)
+        let account = fresh_account(keys.account).await?;
+        api::saved_colors(&account).await.map_err(plus_message)
     }
 }
 
@@ -1517,7 +1518,7 @@ async fn run_action(account: &MinecraftAccount, action: &WardrobeAction) -> Resu
             ..
         } => {
             // Read again first: the game may have changed colors since the wardrobe loaded them
-            let saved = colors::saved(account.id).await.map_err(plus_message)?;
+            let saved = api::saved_colors(account).await.map_err(plus_message)?;
             let player = match aura {
                 true => Some(api::fetch_player(account).await.map_err(plus_message)?),
                 false => None,
@@ -1532,7 +1533,7 @@ async fn run_action(account: &MinecraftAccount, action: &WardrobeAction) -> Resu
                     .filter(|player| player.equipped.get(&BodySlot::Aura) == Some(id))
                     .map(|player| player.particle_color);
                 let (palette, active) = edited_palette(&saved, *id, slots, particle, edit);
-                colors::save(account.id, *id, &palette, active)
+                api::save_colors(account, *id, &palette, active)
                     .await
                     .map_err(plus_message)?;
             }

@@ -1,4 +1,5 @@
 /target
+/server/twoclient-paper/target/
 .DS_Store
 /.idea
 TwoLauncher.iml

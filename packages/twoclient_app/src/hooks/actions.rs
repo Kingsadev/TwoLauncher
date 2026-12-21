@@ -30,6 +30,7 @@ use std::time::{Duration, Instant};
 use freya::prelude::spawn_global;
 use freya::query::QueriesStorage;
 use freya::radio::RadioStation;
+use tokio::sync::mpsc;
 use twoclient_cluster::{ClusterStage, GameSettingsProfile, ProfileUpdate};
 use twoclient_common::domain::{ContentType, GraphicsBackend, ProviderId};
 use twoclient_content::packages::{LiveSync, LocalImportReport, ModLookup};
@@ -39,7 +40,6 @@ use twoclient_core::settings::LauncherSettings;
 use twoclient_core::settings::store::{save_current_settings_and_apply, save_global_profile};
 use twoclient_db::models::ClusterId;
 use twoclient_events::{Answer, Choice, Level, Prompt};
-use tokio::sync::mpsc;
 
 use crate::components::IconType;
 use crate::hooks::{GraphicsBackendQuery, PackageUpdatesQuery};
@@ -217,6 +217,34 @@ impl Actions {
             state.discord.set_enabled(updated.discord_enabled);
         }
         self.persist();
+    }
+
+    pub fn set_twoclient_backend(&self, endpoint: Option<String>) {
+        if self
+            .mutate_settings(|settings| {
+                settings.custom_meta_url_base = endpoint.clone();
+                settings.custom_plus_endpoint = endpoint;
+            })
+            .is_none()
+        {
+            return;
+        }
+
+        let actions = self.clone();
+        spawn_global(async move {
+            let Ok(state) = launcher::state() else { return };
+            if let Err(err) =
+                save_current_settings_and_apply(&state.services, &state.settings).await
+            {
+                actions.set_settings_error(Some(err.to_string()));
+                return;
+            }
+            if let Err(err) = state.versions.sync(&state.services).await {
+                actions.set_settings_error(Some(err.to_string()));
+                return;
+            }
+            crate::hooks::invalidate_version_queries().await;
+        });
     }
 
     /// Applies the net config before resyncing so the sync fetches the new channel

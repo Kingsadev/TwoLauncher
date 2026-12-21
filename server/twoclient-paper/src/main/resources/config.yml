@@ -1,0 +1,11 @@
+api:
+  # Keep the API on a port separate from the Minecraft server port.
+  host: 127.0.0.1
+  port: 50073
+  # Public listeners must use TLS. Set this false only for loopback behind a trusted TLS proxy.
+  tls:
+    enabled: false
+    keystore: api.p12
+    type: PKCS12
+    password-env: TWOCLIENT_API_KEYSTORE_PASSWORD
+  max-request-bytes: 1048576

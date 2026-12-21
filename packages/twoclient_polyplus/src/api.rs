@@ -286,7 +286,11 @@ pub(crate) async fn token_for(
     let token = match renewable {
         Some(token) => match refresh(client()?, &token).await {
             Ok(token) => token,
-            Err(err) if err.status().is_some_and(|status| (400..500).contains(&status)) => {
+            Err(err)
+                if err
+                    .status()
+                    .is_some_and(|status| (400..500).contains(&status)) =>
+            {
                 login(client()?, account).await?
             }
             Err(err) => return Err(err),
@@ -382,6 +386,39 @@ pub(crate) async fn json_authorized<T: DeserializeOwned>(
 
 pub async fn fetch_player(account: &MinecraftAccount) -> Result<PlayerCosmetics, PlusError> {
     json_authorized(account, Method::GET, "/cosmetics/player", None).await
+}
+
+pub async fn saved_colors(
+    account: &MinecraftAccount,
+) -> Result<crate::colors::SavedColors, PlusError> {
+    #[derive(Deserialize)]
+    struct Response {
+        #[serde(default)]
+        saved_colors: HashMap<i32, crate::colors::Palette>,
+        #[serde(default)]
+        saved_colors_active: std::collections::HashSet<i32>,
+    }
+
+    let response: Response = json_authorized(account, Method::GET, "/colors/player", None).await?;
+    Ok(crate::colors::SavedColors {
+        palettes: response.saved_colors,
+        active: response.saved_colors_active,
+    })
+}
+
+pub async fn save_colors(
+    account: &MinecraftAccount,
+    cosmetic: i32,
+    colors: &crate::colors::Palette,
+    active: bool,
+) -> Result<(), PlusError> {
+    let body = serde_json::json!({
+        "cosmetic_id": cosmetic,
+        "colors": (!colors.is_empty()).then_some(colors),
+        "active": active,
+    });
+    send_authorized(account, Method::PUT, "/colors/player", Some(&body)).await?;
+    Ok(())
 }
 
 pub async fn set_equipped(

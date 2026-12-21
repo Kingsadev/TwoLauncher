@@ -1,0 +1,6 @@
+name: TwoClientBackend
+version: 0.1.0
+main: org.kingsadev.twoclient.backend.TwoClientBackend
+api-version: '1.21'
+description: HTTPS API for TwoClient metadata and cosmetics
+author: Kingsadev

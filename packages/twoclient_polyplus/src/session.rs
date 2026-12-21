@@ -16,7 +16,8 @@ use twoclient_net::RequestError;
 
 use crate::packets::{ClientboundPacket, ServerboundPacket};
 use crate::{
-    PlusClient, PlusError, REQUEST_TIMEOUT, api, base_url, colors, party, plus_blocked, social_allowed,
+    PlusClient, PlusError, REQUEST_TIMEOUT, api, base_url, colors, party, plus_blocked,
+    social_allowed,
 };
 
 const MOJANG_JOIN_URL: &str = "https://sessionserver.mojang.com/session/minecraft/join";
@@ -42,6 +43,7 @@ struct LoginResponse {
 enum Outcome {
     Connected,
     NoAccount,
+    Unsupported,
     Failed,
     Restart,
 }
@@ -56,6 +58,7 @@ enum Frame {
 
 enum Ended {
     Closed,
+    Unsupported,
     Restart,
 }
 
@@ -136,6 +139,10 @@ async fn session(
     let mut restarted = false;
 
     match run_session(client, socket, &account, &mut connected, restart).await {
+        Ok(Ended::Unsupported) => {
+            client.set_session_account(None);
+            return Outcome::Unsupported;
+        }
         Ok(Ended::Closed) => tracing::info!("[plus] session for {id} ended"),
         Ok(Ended::Restart) => {
             restarted = true;
@@ -170,6 +177,12 @@ async fn run_session(
     restart: &mut tokio::sync::watch::Receiver<u64>,
 ) -> Result<Ended, PlusError> {
     let session_url = base_url();
+    if !websocket_supported(socket, &session_url).await {
+        tracing::info!(
+            "[plus] custom API does not provide the social WebSocket; leaving it disabled"
+        );
+        return Ok(Ended::Unsupported);
+    }
     let token = api::token_for(account, None).await?;
 
     let mut websocket = socket
@@ -258,14 +271,20 @@ where
                 sync_watched(websocket, &mut subscribed, &wanted).await?;
             }
             Frame::Colors(request) => {
-                websocket.send(Message::Text(pending.begin(request))).await?;
+                websocket
+                    .send(Message::Text(pending.begin(request)))
+                    .await?;
             }
             Frame::Message(Some(Message::Text(payload))) => {
                 if let Some(snapshot) = pending.answer(&payload) {
                     // Saved colors come with a subscription to oneself, which isn't wanted after
                     if snapshot && !subscribed.contains(&account_id) {
                         let players = &[account_id];
-                        send(websocket, &ServerboundPacket::UnsubscribePlayers { players }).await?;
+                        send(
+                            websocket,
+                            &ServerboundPacket::UnsubscribePlayers { players },
+                        )
+                        .await?;
                     }
                     continue;
                 }
@@ -408,7 +427,48 @@ pub(crate) async fn current_account(
 fn next_delay(outcome: &Outcome, delay: Duration) -> Duration {
     match outcome {
         Outcome::Restart | Outcome::Connected | Outcome::NoAccount => RECONNECT_DELAY,
+        Outcome::Unsupported => MAX_RECONNECT_DELAY,
         Outcome::Failed => (delay * 2).min(MAX_RECONNECT_DELAY),
+    }
+}
+
+#[derive(serde::Deserialize)]
+struct Capabilities {
+    websocket: Option<bool>,
+}
+
+fn websocket_capability(body: &str) -> Option<bool> {
+    serde_json::from_str::<Capabilities>(body)
+        .ok()
+        .and_then(|capabilities| capabilities.websocket)
+}
+
+async fn websocket_supported(socket: &reqwest::Client, base: &str) -> bool {
+    let response = match socket
+        .get(format!("{base}/capabilities"))
+        .timeout(REQUEST_TIMEOUT)
+        .send()
+        .await
+    {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::debug!(
+                "[plus] capability check unavailable; trying the legacy WebSocket: {error}"
+            );
+            return true;
+        }
+    };
+    if !response.status().is_success() {
+        return true;
+    }
+    match response.text().await {
+        Ok(body) => websocket_capability(&body).unwrap_or(true),
+        Err(error) => {
+            tracing::debug!(
+                "[plus] capability response invalid; trying the legacy WebSocket: {error}"
+            );
+            true
+        }
     }
 }
 
@@ -543,14 +603,45 @@ mod tests {
 
     #[test]
     fn failures_back_off_up_to_the_cap_and_any_connection_resets_the_wait() {
-        assert_eq!(next_delay(&Outcome::Failed, RECONNECT_DELAY), RECONNECT_DELAY * 2);
-        assert_eq!(next_delay(&Outcome::Failed, MAX_RECONNECT_DELAY), MAX_RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::Connected, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::NoAccount, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
-        assert_eq!(next_delay(&Outcome::Restart, MAX_RECONNECT_DELAY), RECONNECT_DELAY);
+        assert_eq!(
+            next_delay(&Outcome::Failed, RECONNECT_DELAY),
+            RECONNECT_DELAY * 2
+        );
+        assert_eq!(
+            next_delay(&Outcome::Failed, MAX_RECONNECT_DELAY),
+            MAX_RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::Connected, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::NoAccount, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::Unsupported, RECONNECT_DELAY),
+            MAX_RECONNECT_DELAY
+        );
+        assert_eq!(
+            next_delay(&Outcome::Restart, MAX_RECONNECT_DELAY),
+            RECONNECT_DELAY
+        );
     }
 
-    fn account(kind: twoclient_auth::AccountKind, token: &str, signed_out: bool) -> MinecraftAccount {
+    #[test]
+    fn capability_probe_can_disable_the_legacy_websocket() {
+        assert_eq!(websocket_capability(r#"{"websocket":false}"#), Some(false));
+        assert_eq!(websocket_capability(r#"{"websocket":true}"#), Some(true));
+        assert_eq!(websocket_capability(r#"{}"#), None);
+        assert_eq!(websocket_capability("invalid"), None);
+    }
+
+    fn account(
+        kind: twoclient_auth::AccountKind,
+        token: &str,
+        signed_out: bool,
+    ) -> MinecraftAccount {
         MinecraftAccount {
             id: Uuid::from_u128(1),
             username: "player".to_string(),
@@ -785,7 +876,10 @@ mod tests {
         .expect("the lobby should hear the packet");
 
         assert_eq!(received, party_id);
-        assert!(bus.try_recv().is_err(), "party traffic stays off the chat bus");
+        assert!(
+            bus.try_recv().is_err(),
+            "party traffic stays off the chat bus"
+        );
     }
 
     #[tokio::test]
@@ -864,7 +958,10 @@ mod tests {
         pumping.abort();
         let _ = pumping.await;
         assert!(bus.try_recv().is_err(), "colors stay off the chat bus");
-        assert!(matches!(colors::saved(account).await, Err(PlusError::NotConnected)));
+        assert!(matches!(
+            colors::saved(account).await,
+            Err(PlusError::NotConnected)
+        ));
     }
 
     #[test]
@@ -878,7 +975,10 @@ mod tests {
         headers.insert(RETRY_AFTER, "86400".parse().unwrap());
         assert_eq!(login_pause(&headers), MAX_LOGIN_PAUSE);
 
-        headers.insert(RETRY_AFTER, "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap());
+        headers.insert(
+            RETRY_AFTER,
+            "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap(),
+        );
         assert_eq!(login_pause(&headers), DEFAULT_LOGIN_PAUSE);
     }
 

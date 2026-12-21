@@ -19,9 +19,8 @@ use twoclient_net::RequestError;
 
 pub use models::{
     BlockedPlayer, CursorPage, Friend, FriendRequest, GroupKind, GroupMessage, GroupSummary,
-    IncomingSessionInvite, LastMessage,
-    MAX_MESSAGE_LENGTH, MAX_PAGE_SIZE, MAX_RESOLVE_BATCH, PlayerStatus, RelationshipKind,
-    ResolvedPlayer, SessionInvite, SpecialChatStatus,
+    IncomingSessionInvite, LastMessage, MAX_MESSAGE_LENGTH, MAX_PAGE_SIZE, MAX_RESOLVE_BATCH,
+    PlayerStatus, RelationshipKind, ResolvedPlayer, SessionInvite, SpecialChatStatus,
 };
 pub use packets::ClientboundPacket;
 
@@ -234,8 +233,15 @@ pub fn plus_blocked() -> bool {
 }
 
 pub fn set_base_url(url: &str) {
+    let url = url.trim_end_matches('/');
+    let previous = base_url();
     if let Ok(mut current) = BASE_URL.write() {
         *current = Some(url.to_string());
+    }
+    if previous != base_url()
+        && let Some(client) = client()
+    {
+        client.request_restart();
     }
 }
 
