@@ -60,9 +60,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"$' -Context 3,0 |
-            Where-Object { $_.Context.PreContext -match '^\[workspace\.package\]$' } |
-            Select-Object -First 1).Matches.Groups[1].Value
+          $inWorkspacePackage = $false
+          $version = $null
+          foreach ($line in Get-Content Cargo.toml) {
+            if ($line -eq '[workspace.package]') {
+              $inWorkspacePackage = $true
+              continue
+            }
+            if ($line -match '^\[') { $inWorkspacePackage = $false }
+            if ($inWorkspacePackage -and $line -match '^version\s*=\s*"([^"]+)"') {
+              $version = $Matches[1]
+              break
+            }
+          }
           if (-not $version) { throw 'Could not determine workspace version' }
           $tag = "twoclient-$version"
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
