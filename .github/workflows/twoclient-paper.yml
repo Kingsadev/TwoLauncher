@@ -1,6 +1,7 @@
 name: TwoClient Paper plugin
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "server/twoclient-paper/**"
