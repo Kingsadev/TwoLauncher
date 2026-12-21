@@ -5082,7 +5082,7 @@ checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
 
 [[package]]
 name = "polyio"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "astral-tokio-tar",
  "async-compression",
@@ -7448,7 +7448,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_app"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -7505,7 +7505,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_auth"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -7529,7 +7529,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_cli"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "anyhow",
  "cargo-packager-updater",
@@ -7564,7 +7564,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_cluster"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "bytes 1.12.1",
  "chrono",
@@ -7588,7 +7588,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_common"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "directories",
  "interfrost",
@@ -7601,7 +7601,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_content"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "async-trait",
  "async_zip",
@@ -7630,7 +7630,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_core"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -7698,7 +7698,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_db"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "async-tempfile",
  "chrono",
@@ -7713,7 +7713,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_discord"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "chrono",
  "discord-rich-presence",
@@ -7725,7 +7725,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_events"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "thiserror 2.0.21",
  "tokio",
@@ -7735,7 +7735,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_java"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "astral-tokio-tar",
  "async-tempfile",
@@ -7760,7 +7760,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_macro"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -7769,7 +7769,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_mc"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -7791,7 +7791,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_net"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -7814,7 +7814,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_polyplus"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "async-tungstenite 0.35.0",
  "bytes 1.12.1",
@@ -7842,7 +7842,7 @@ dependencies = [
 
 [[package]]
 name = "twoclient_protocol"
-version = "2.16.0"
+version = "2.17.0"
 dependencies = [
  "anyhow",
  "directories",

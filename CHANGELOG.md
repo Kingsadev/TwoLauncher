@@ -1,3 +1,15 @@
+## 2.17.0 (2026-12-21)
+
+### Features
+
+- Add a TwoClient plugin backend for cosmetics and version metadata, and refresh TwoClient branding
+
+### Fixes
+
+- The back button now names the page it goes to after you go back by [simply-sunny](https://github.com/simply-sunny)
+- A mod you installed yourself now stays on until the newer version from a bundle has finished downloading
+- Mod updates for your last played instance now download when TwoClient opens, and slow downloads ask whether to wait or play
+
 ## 2.16.0 (2026-12-17)
 
 ### Features
