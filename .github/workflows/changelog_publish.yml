@@ -24,10 +24,10 @@ jobs:
         run: |
           gh api "repos/$GH_REPO/releases?per_page=50" --jq '[.[]
             | select(.draft | not)
-            | select(.tag_name | startswith("oneclient-"))
+            | select(.tag_name | startswith("twoclient-"))
             | {
-                version: (.tag_name | ltrimstr("oneclient-")),
-                body: ((.body // "") | sub("^Automated release for OneClient [^\n]*\\s*"; ""))
+                version: (.tag_name | ltrimstr("twoclient-")),
+                body: ((.body // "") | sub("^Automated release for TwoClient [^\n]*\\s*"; ""))
               }]' > changelog.json
           jq -r '.[].version' changelog.json
 

@@ -1,0 +1,81 @@
+name: TwoClient Windows Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          save-cache: true
+          restore-cache: true
+
+      - name: Install cargo-packager
+        uses: ./.github/actions/install-cargo-tool
+        with:
+          tool: cargo-packager
+          version: 0.11.8
+
+      - name: Bundle the Microsoft Visual C++ runtime
+        shell: pwsh
+        run: python distribution/windows/bundle-crt.py --arch x64
+
+      - name: Build TwoClient
+        run: cargo build --release -p twoclient_app --bin twoclient_app
+
+      - name: Package the Windows installer
+        run: cargo packager --release -p twoclient_app --formats nsis --verbose
+
+      - name: Smoke-test installer
+        id: smoke-test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-ChildItem 'target/release/*-setup.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'No NSIS installer was produced' }
+          $dest = 'C:\twoclient-smoke'
+          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
+          $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S', "/D=$dest" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          if (-not (Test-Path "$dest\twoclient_app.exe")) {
+            throw 'twoclient_app.exe was not installed'
+          }
+          foreach ($dll in Get-ChildItem 'target/crt/*.dll') {
+            if (-not (Test-Path (Join-Path $dest $dll.Name))) {
+              throw "$($dll.Name) was not installed beside the application"
+            }
+          }
+          "installer=$($installer.FullName)" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"$' -Context 3,0 |
+            Where-Object { $_.Context.PreContext -match '^\[workspace\.package\]$' } |
+            Select-Object -First 1).Matches.Groups[1].Value
+          if (-not $version) { throw 'Could not determine workspace version' }
+          $tag = "twoclient-$version"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists" }
+          $notes = @"
+          First TwoClient release from Kingsadev.
+
+          Windows x64 installer. This build is not code-signed, so Windows SmartScreen may display a warning.
+          "@
+          $notes | Set-Content -Path release-notes.md -Encoding utf8
+          $installer = '${{ steps.smoke-test.outputs.installer }}'
+          gh release create $tag $installer `
+            --repo $env:GITHUB_REPOSITORY `
+            --target $env:GITHUB_SHA `
+            --title "TwoClient $version (Windows x64)" `
+            --notes-file release-notes.md

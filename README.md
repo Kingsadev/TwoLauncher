@@ -2,58 +2,18 @@
 
 <img src=".github/media/RepoBanner.png" alt="Repository Banner" />
 
-# OneClient  |  OneLauncher
-The monorepo containing the code for OneLauncher, OneClient, and their core backend.
+# TwoClient  |  TwoLauncher
+The monorepo containing the code for TwoLauncher, TwoClient, and their core backend.
 
-OneClient is a Minecraft client featuring fully 100% open-source components, offering many packaged and pre-configured mods in one click.
+TwoClient is a Minecraft client featuring fully 100% open-source components, offering many packaged and pre-configured mods in one click.
 
 </div>
 
 ## Installing
 
-You can install the latest release of OneClient from our website: [https://polyfrost.org/projects/oneclient](https://polyfrost.org/projects/oneclient)
-as well as our [GitHub releases](https://github.com/Polyfrost/OneLauncher/releases/latest).
-
-| Windows (x86_64 & ARM64) | macOS (Intel & Apple Silicon) | Linux (x86_64)                                          |
-|--------------------------|-------------------------------|---------------------------------------------------------|
-| Installer 🔄      | DMG 🔄                        | AppImage 🔄                                             |
-|                  | App Bundle 🔄                 | DEB                                                     |
-|                  |                               | RPM                                                     |
-|                  |                               | *[RPM (COPR)](https://copr.fedorainfracloud.org/coprs/polyfrost/OneClient/) 🔄 |
-|                  |                               | [AUR](https://aur.archlinux.org/packages/oneclient-bin)|
-|                  |                               | Flatpak|
-
-> 🔄 = Has support for autoupdating built-in
-
-<details>
-
-<summary><h3>Flatpak Installation</h3></summary>
-
-On most big distros, you can just double-click the .flatpak file to install it. You can also:
-1. First, navigate to the folder the .flatpak was downloaded in: (e.g. Downloads)
-```
-cd Downloads
-```
-2. You can then install the package: (change filename with the one you downloaded)
-```
-flatpak install ./OneClient_2.11.0_linux_x86_64.flatpak 
-```
-</details>
-<details>
-
-<summary><h3>COPR Installation</h3></summary>
-
-On supported distributions (RHEL, Fedora, etc.), you can make use of the Fedora COPR instead of using the AppImage or manually installing the RPM file.
-1. First, you have to enable the repository:
-```
-sudo dnf copr enable polyfrost/OneClient
-```
-2. You can then install the package:
-```
-sudo dnf install oneclient-bin
-```
-
-</details>
+Download the Windows x64 installer from [GitHub releases](https://github.com/Kingsadev/TwoLauncher/releases/latest) and run it.
+The installer is not code-signed, so Windows SmartScreen may show a warning.
+Installers for other operating systems are not published yet.
 
 ## Contributing
 
@@ -69,10 +29,10 @@ The project targets **Rust 1.97** or later. You can install Rust via [rustup](ht
 
 ```sh
 # Run the app
-cargo run -p oneclient_app
+cargo run -p twoclient_app
 
 # Build a release binary
-cargo build -p oneclient_app --release
+cargo build -p twoclient_app --release
 ```
 
 
@@ -80,15 +40,15 @@ cargo build -p oneclient_app --release
 
 Installers are produced with [**cargo-packager**](https://github.com/crabnebula-dev/cargo-packager)
 (the standalone bundler spun out of the Tauri bundler). Config lives in
-[`packages/oneclient_app/Cargo.toml`](./packages/oneclient_app/Cargo.toml) under
+[`packages/twoclient_app/Cargo.toml`](./packages/twoclient_app/Cargo.toml) under
 `[package.metadata.packager]`.
 
 ```sh
 cargo install cargo-packager --locked
 
 # Build the binary, then bundle it for the current OS:
-cargo build --release -p oneclient_app
-cargo packager --release -p oneclient_app --formats <targets>
+cargo build --release -p twoclient_app
+cargo packager --release -p twoclient_app --formats <targets>
 #   Windows: nsis      macOS: app,dmg      Linux: deb,appimage
 ```
 
@@ -99,7 +59,7 @@ The workspace shares a single version, defined in the root [`Cargo.toml`](./Carg
 
 Versions and release notes come from [Knope](https://knope.tech) change files in [`.changeset/`](./.changeset).
 Add one per user-facing change with `knope document-change` (installed via `cargo install knope`). The
-`OneClient Release Build` workflow consumes them, bumps the version, writes [`CHANGELOG.md`](./CHANGELOG.md),
+`TwoClient Release Build` workflow consumes them, bumps the version, writes [`CHANGELOG.md`](./CHANGELOG.md),
 and uses the new entry as the GitHub release body, which is what the launcher's changelog page shows.
 
 

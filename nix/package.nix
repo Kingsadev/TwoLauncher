@@ -6,11 +6,11 @@
 }:
 
 let
-  pname = "oneclient";
+  pname = "twoclient";
   version = "2.16.0";
 
   src = fetchurl {
-    url = "https://github.com/Polyfrost/OneLauncher/releases/download/oneclient-${version}/OneClient_${version}_linux_x86_64.AppImage";
+    url = "https://github.com/Kingsadev/TwoLauncher/releases/download/twoclient-${version}/TwoClient_${version}_linux_x86_64.AppImage";
     hash = "sha256-+G41EWrZsgWBOxOxq5UBUtVnkL0OVxJmZXG3n1ogagc=";
   };
 
@@ -18,13 +18,13 @@ let
 
   desktopItem = makeDesktopItem {
     name = pname;
-    desktopName = "OneClient";
+    desktopName = "TwoClient";
     comment = "Minecraft launcher by Polyfrost";
     exec = "${pname} %U";
     icon = pname;
     terminal = false;
     categories = [ "Game" ];
-    mimeTypes = [ "x-scheme-handler/oneclient" ];
+    mimeTypes = [ "x-scheme-handler/twoclient" ];
   };
 in
 appimageTools.wrapType2 {
@@ -61,8 +61,8 @@ appimageTools.wrapType2 {
   '';
 
   meta = {
-    description = "OneClient, Minecraft launcher by Polyfrost";
-    homepage = "https://github.com/Polyfrost/OneLauncher";
+    description = "TwoClient, Minecraft launcher by Polyfrost";
+    homepage = "https://github.com/Kingsadev/TwoLauncher";
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
     mainProgram = pname;

@@ -12,8 +12,8 @@ change_templates = [
 ]
 
 [github]
-owner = "Polyfrost"
-repo = "OneLauncher"
+owner = "Kingsadev"
+repo = "TwoLauncher"
 
 [[workflows]]
 name = "prepare-release"

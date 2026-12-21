@@ -1,5 +1,5 @@
 {
-  description = "OneClient (Polyfrost OneLauncher) pour NixOS";
+  description = "TwoClient (Polyfrost TwoLauncher) pour NixOS";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -11,21 +11,21 @@
         config.allowUnfree = true;
       };
 
-      oneclient = pkgs.callPackage ./nix/package.nix { };
+      twoclient = pkgs.callPackage ./nix/package.nix { };
     in
     {
       packages.${system} = {
-        inherit oneclient;
-        default = oneclient;
+        inherit twoclient;
+        default = twoclient;
       };
 
       apps.${system}.default = {
         type = "app";
-        program = "${oneclient}/bin/oneclient";
+        program = "${twoclient}/bin/twoclient";
       };
 
       overlays.default = final: prev: {
-        oneclient = final.callPackage ./nix/package.nix { };
+        twoclient = final.callPackage ./nix/package.nix { };
       };
     };
 }

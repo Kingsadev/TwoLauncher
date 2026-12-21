@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-USER_AGENT = "Polyfrost/OneLauncher (crowdin-publish; +https://github.com/Polyfrost/OneLauncher)"
+USER_AGENT = "Polyfrost/TwoLauncher (crowdin-publish; +https://github.com/Kingsadev/TwoLauncher)"
 API_URL = "https://api.crowdin.com/api/v2"
 BUILD_TIMEOUT = 900
 POLL_INTERVAL = 5

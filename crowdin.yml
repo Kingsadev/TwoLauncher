@@ -4,9 +4,9 @@ base_path: .
 preserve_hierarchy: true
 
 files:
-  - source: /packages/oneclient_app/lang/en_us.json
-    dest: /oneclient.json
-    translation: /translations/%locale_with_underscore%/oneclient.json
+  - source: /packages/twoclient_app/lang/en_us.json
+    dest: /twoclient.json
+    translation: /translations/%locale_with_underscore%/twoclient.json
     update_option: update_as_unapproved
     languages_mapping:
       locale_with_underscore:
